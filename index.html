@@ -1,28 +1,57 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>수업 진행판 · 시험</title>
+<meta name="robots" content="noindex"><title>오늘 수업 · 함께 보기</title>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f4efe6;--ink:#1d1b18;--mute:#6b645a;--line:#d8cfc0;--accent:#c2410c}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans KR',sans-serif;line-height:1.7}
-main{max-width:640px;margin:0 auto;padding:56px 20px}
-.tag{display:inline-block;font-size:13px;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);padding:2px 10px;border-radius:2px}
-h1{font-family:'Gowun Batang',serif;font-size:40px;line-height:1.25;margin:18px 0 8px}
-p.lead{color:var(--mute);margin:0 0 36px}
-ol{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
-li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
-li b{min-width:64px;color:var(--accent);font-weight:600}
-li.now{background:#fff8;font-weight:600}
-footer{margin-top:40px;font-size:13px;color:var(--mute)}
-</style></head><body><main>
-<span class="tag">시험 페이지</span>
-<h1>오늘 수업,<br>여기서 따라오세요</h1>
-<p class="lead">강사가 만든 것이 이 페이지에 바로 올라옵니다. 새로고침(F5)만 누르세요.</p>
-<ol>
-<li><b>끝</b>연결 시험 성공</li>
-<li class="now"><b>지금</b>새로고침 시험 — 컴1에서 고친 글이 보이면 성공입니다</li>
-<li><b>다음</b>가짜 가게 홈페이지 첫 판</li>
-<li><b>그다음</b>사진·연락처 넣기</li>
-</ol>
-<footer>마지막으로 올린 때: 12-19 · TNK 수업 진행판</footer>
-</main></body></html>
+:root{--paper:#f4efe6;--ink:#1d1b18;--mute:#6b645a;--line:#d8cfc0;--accent:#c2410c;--me:#ece4d6;--card:#fbf8f3}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans KR',sans-serif;line-height:1.65;display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
+header h1{font-family:'Gowun Batang',serif;font-size:22px;margin:0}
+header .st{font-size:13px;color:var(--mute)}
+header .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:6px;animation:b 1.6s infinite}
+@keyframes b{50%{opacity:.25}}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(320px,44%) 1fr;min-height:0}
+.chat{overflow-y:auto;padding:20px 22px 40px;border-right:1px solid var(--line)}
+.lab{font-size:12px;letter-spacing:.06em;color:var(--mute);margin:18px 0 4px}
+.m{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-size:15.5px}
+.강사 .m{background:var(--me);padding:12px 16px;border-radius:14px;margin-left:18%}
+.강사 .lab{text-align:right;color:var(--accent)}
+.클로드 .m{padding:2px 0}
+.작업 .m{font-size:13px;color:var(--mute);font-style:italic}
+.작업 .lab{display:none}
+.empty{color:var(--mute);margin-top:30px}
+.side{display:flex;flex-direction:column;min-height:0}
+.side .bar{font-size:12px;color:var(--mute);padding:8px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.side iframe{flex:1;border:0;width:100%;background:var(--card)}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;grid-template-rows:60% 40%}.chat{border-right:0;border-bottom:1px solid var(--line)}}
+</style></head><body>
+<header><h1>오늘 수업, 함께 보기</h1><span class="st"><span class="dot"></span><span id="st">연결하는 중…</span></span></header>
+<div class="wrap">
+  <section class="chat" id="chat"><p class="empty">강사가 클로드에게 말을 걸면 여기에 나옵니다. 아무것도 누르지 않아도 됩니다.</p></section>
+  <section class="side"><div class="bar"><span>만들어지는 결과</span><span id="rt"></span></div><iframe id="res" src="result.html"></iframe></section>
+</div>
+<script>
+let last="";
+async function pull(){
+  try{
+    const r=await fetch("transcript.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw 0;
+    const d=await r.json(), s=JSON.stringify(d.msgs);
+    document.getElementById("st").textContent="실시간 · 마지막 "+d.updated;
+    if(s!==last){
+      last=s;const c=document.getElementById("chat");
+      const atEnd=c.scrollHeight-c.scrollTop-c.clientHeight<80;
+      c.innerHTML=d.msgs.length?"":'<p class="empty">강사가 클로드에게 말을 걸면 여기에 나옵니다.</p>';
+      for(const m of d.msgs){const w=document.createElement("div");w.className=m.who;
+        const l=document.createElement("div");l.className="lab";l.textContent=m.who;
+        const t=document.createElement("div");t.className="m";t.textContent=m.text;w.append(l,t);c.append(w)}
+      if(atEnd||c.dataset.first!=="1"){c.scrollTop=c.scrollHeight;c.dataset.first="1"}
+      document.getElementById("res").src="result.html?t="+Date.now();
+      document.getElementById("rt").textContent="새로 고침 "+new Date().toLocaleTimeString("ko-KR");
+    }
+  }catch(e){document.getElementById("st").textContent="잠시 기다리는 중…"}
+}
+pull();setInterval(pull,8000);
+</script>
+</body></html>
