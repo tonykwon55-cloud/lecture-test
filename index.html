@@ -47,7 +47,7 @@ async function pull(){
         const l=document.createElement("div");l.className="lab";l.textContent=m.who;
         const t=document.createElement("div");t.className="m";t.textContent=m.text;w.append(l,t);c.append(w)}
       if(atEnd||c.dataset.first!=="1"){c.scrollTop=c.scrollHeight;c.dataset.first="1"}
-      document.getElementById("res").src="result.html?t="+Date.now();
+      document.getElementById("res").src=(d.site?"site/index.html":"result.html")+"?t="+Date.now();
       document.getElementById("rt").textContent="새로 고침 "+new Date().toLocaleTimeString("ko-KR");
     }
   }catch(e){document.getElementById("st").textContent="잠시 기다리는 중…"}
